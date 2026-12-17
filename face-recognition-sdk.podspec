@@ -16,30 +16,15 @@ Pod::Spec.new do |s|
 
   s.source_files = "ios/**/*.{h,m,mm}"
 
-  frameworks = []
-  %w[
-    facerecognitionsdk.xcframework
-    facerecognitionsdk.framework
-    FacePluginSDK.xcframework
-    FacePPlugin.framework
-    FaceDetect.xcframework
-  ].each do |name|
-    path = File.join(__dir__, "ios/Frameworks", name)
-    frameworks << "ios/Frameworks/#{name}" if File.directory?(path)
+  xc = File.join(__dir__, "ios/Frameworks/facerecognitionsdk.xcframework")
+  unless File.directory?(xc)
+    raise Pod::Informative, <<~MSG
+      face-recognition-sdk: missing ios/Frameworks/facerecognitionsdk.xcframework.
+
+      Drop facerecognitionsdk.xcframework into ios/Frameworks/, then run `pod install` again.
+    MSG
   end
-  # The liveness plugin is the device slice inside FacePlugin.xcframework.
-  # facerecognitionsdk links @rpath/FacePPlugin.framework; without this embed
-  # the process dies as soon as the engine loads (just after the splash).
-  plugin_slice = File.join(__dir__, "ios/Frameworks/FacePlugin.xcframework/ios-arm64/FacePPlugin.framework")
-  if File.directory?(plugin_slice) && frameworks.none? { |p| p.include?("FacePPlugin") }
-    frameworks << "ios/Frameworks/FacePlugin.xcframework/ios-arm64/FacePPlugin.framework"
-  end
-  frameworks.uniq! { |p| File.basename(p, ".*") }
-  # Prefer xcframework over a duplicate .framework of the same name.
-  frameworks.reject! do |p|
-    p.end_with?(".framework") && frameworks.include?(p.sub(/\.framework\z/, ".xcframework"))
-  end
-  s.vendored_frameworks = frameworks unless frameworks.empty?
+  s.vendored_frameworks = "ios/Frameworks/facerecognitionsdk.xcframework"
 
   if respond_to?(:install_modules_dependencies, true)
     install_modules_dependencies(s)

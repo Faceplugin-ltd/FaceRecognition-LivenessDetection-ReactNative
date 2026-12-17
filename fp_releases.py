@@ -49,10 +49,7 @@ LIVENESS_LIBS_PAGE = (
 )
 
 ENGINE_IOS_NAMES = (
-    "facerecognitionsdk.framework",
-    "FacePluginSDK.xcframework",
-    "FacePlugin.xcframework",
-    "FaceDetect.xcframework",
+    "facerecognitionsdk.xcframework",
 )
 BRIDGE_IOS_NAMES = (
     "FaceLivenessBridge.xcframework",
@@ -118,22 +115,8 @@ def _extract_zip_members(zip_path: Path, dest: Path, names: tuple[str, ...]) -> 
 
 
 def _slice_xcframeworks(dest: Path) -> None:
-    """Also place ios-arm64 *.framework next to xcframeworks (Cordova / some pods)."""
-    for xc, preferred in (
-        ("FacePluginSDK.xcframework", "FacePluginSDK.framework"),
-        ("FacePlugin.xcframework", "FacePPlugin.framework"),
-        ("FaceDetect.xcframework", "FaceDetect.framework"),
-    ):
-        slice_fw = dest / xc / "ios-arm64" / preferred
-        if slice_fw.is_dir():
-            _copy_if_missing(slice_fw, dest / preferred)
-            continue
-        slice_dir = dest / xc / "ios-arm64"
-        if not slice_dir.is_dir():
-            continue
-        fws = list(slice_dir.glob("*.framework"))
-        if fws:
-            _copy_if_missing(fws[0], dest / fws[0].name)
+    """The engine stays facerecognitionsdk.xcframework. Nothing to slice."""
+    return
 
 
 def ensure_engine_aar(root: Path, dest: Path) -> None:
@@ -195,9 +178,10 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
     apps = root.parent
     for sibling_name in SIBLING_IOS:
         sibling = apps / sibling_name
-        if all((sibling / n).exists() for n in ENGINE_IOS_NAMES):
+        engine_names = ("facerecognitionsdk.xcframework",)
+        if any((sibling / n).exists() for n in engine_names):
             dest.mkdir(parents=True, exist_ok=True)
-            for n in ENGINE_IOS_NAMES:
+            for n in engine_names:
                 _copy_if_missing(sibling / n, dest / n)
             _slice_xcframeworks(dest)
             break
@@ -213,6 +197,7 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                 if _copy_if_missing(cand, dest / n):
                     break
 
+    _slice_xcframeworks(dest)
     if all((dest / n).exists() for n in need):
         return
 
@@ -229,10 +214,11 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                         continue
                     zf.extract(member, extract_root)
             dest.mkdir(parents=True, exist_ok=True)
-            for n in ENGINE_IOS_NAMES:
+            staged_engine = False
+            for n in ("facerecognitionsdk.xcframework",):
                 src = extract_root / n
                 if not src.exists():
-                    _die(f"runtime.zip missing {n}\nGet it from {RUNTIME_PAGE}")
+                    continue
                 if src.is_dir():
                     if (dest / n).exists():
                         shutil.rmtree(dest / n)
@@ -240,6 +226,9 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                 else:
                     shutil.copy2(src, dest / n)
                 print(f"staged {dest / n}")
+                staged_engine = True
+            if not staged_engine:
+                _die(f"runtime.zip missing facerecognitionsdk\nGet it from {RUNTIME_PAGE}")
             _slice_xcframeworks(dest)
 
         if with_bridge and not all((dest / n).exists() for n in BRIDGE_IOS_NAMES):

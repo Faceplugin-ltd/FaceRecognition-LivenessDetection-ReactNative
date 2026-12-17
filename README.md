@@ -96,15 +96,12 @@ The native binaries are too large for GitHub, so they are published on the **And
 
 **[Download from the iOS release](https://github.com/Faceplugin-ltd/FaceRecognition-LivenessDetection-iOS/releases/tag/latest)**
 
-Place them in `ios/Frameworks/`, device arm64 only:
+Place the engine in `ios/Frameworks/`, device arm64 only:
 
 ```text
-ios/Frameworks/
-├── facerecognitionsdk.framework
-├── FacePluginSDK.xcframework
-├── FacePlugin.xcframework
-└── FaceDetect.xcframework
+ios/Frameworks/facerecognitionsdk.xcframework
 ```
+
 
 Then run `pod install` in `example/ios`.
 

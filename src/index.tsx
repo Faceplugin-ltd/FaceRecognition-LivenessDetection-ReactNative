@@ -573,9 +573,8 @@ async function prepareAndMaybeFeed(
     rotateDegrees,
     maxEdge,
     feedWorker,
-    // iOS front snapshots are mirrored on Y. The back camera is upright after +90,
-    // and flipping it again mirrors the engine image on Y.
-    Platform.OS === 'ios' && options.frontCamera !== false
+    // Row 0 of the engine image is the top, so a live frame is not flipped again.
+    false
   );
   return normalizeLiveFrameResult(raw);
 }

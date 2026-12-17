@@ -43,7 +43,7 @@ target 'FaceRecognitionSdkExample' do
     sign_script_path = File.expand_path('scripts/sign_nested_facerecognitionsdk.sh', __dir__)
     File.chmod(0755, sign_script_path) if File.exist?(sign_script_path)
     # Use SRCROOT so the phase works after moving the tree; avoid baked-in absolute paths.
-    sign_script = "\"${SRCROOT}/scripts/sign_nested_facerecognitionsdk.sh\"\n"
+    sign_script = "/bin/bash \"${SRCROOT}/scripts/sign_nested_facerecognitionsdk.sh\"\n"
 
     installer.aggregate_targets.each do |aggregate_target|
       aggregate_target.user_project.native_targets.each do |target|

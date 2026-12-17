@@ -29,6 +29,6 @@ sign_one() {
     "${fw}"
 }
 
-for name in facerecognitionsdk FacePluginSDK FacePPlugin FaceDetect; do
+for name in facerecognitionsdk; do
   sign_one "${DEST}/${name}.framework"
 done
